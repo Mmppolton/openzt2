@@ -275,6 +275,15 @@ jobs:
           bash tools/release/nix/export-package.sh
       - name: Stage declared release artifacts
         run: python3 tools/release/release_targets.py stage '${{ matrix.id }}'
+      - name: Upload Linux packages
+        if: matrix.id == 'linux-x86_64'
+        uses: actions/upload-artifact@v4
+        with:
+          name: openzt2-linux-x86_64
+          path: |
+            build/releases/linux-x86_64/*
+            build/artifacts/*
+          if-no-files-found: warn
       - name: Preserve Windows packages after installer failure
         if: failure() && matrix.platform == 'windows' && github.ref_type == 'tag'
         uses: actions/upload-artifact@v4
